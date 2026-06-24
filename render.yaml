@@ -1,0 +1,16 @@
+# render.yaml — despliegue en Render (https://render.com)
+# Sube el proyecto a un repositorio de GitHub y, en Render, elige
+# "New +" → "Blueprint" y apunta a este repo. Render leerá este archivo.
+#
+# La app web NO necesita dependencias (solo biblioteca estándar), por eso el
+# build es instantáneo. El motor reconstruye su base de datos al arrancar.
+services:
+  - type: web
+    name: peloton-de-la-historia
+    runtime: python
+    plan: free
+    buildCommand: "echo 'Sin dependencias: la web usa solo la biblioteca estandar'"
+    startCommand: "python server.py"
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.3"

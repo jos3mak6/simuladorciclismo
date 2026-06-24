@@ -1,0 +1,10 @@
+# Simulador Histórico de Ciclismo — dependencias
+#
+# IMPORTANTE: ni el motor de simulación ni la aplicación web (server.py) ni el
+# reproductor (visualizar.py) necesitan NADA de esto: funcionan solo con la
+# biblioteca estándar de Python 3.10+.
+#
+# Estas dependencias son necesarias ÚNICAMENTE para exportar los gráficos PNG
+# de análisis (módulo ciclismo/graficos.py, opción de la CLI).
+matplotlib>=3.5
+numpy>=1.21
