@@ -1,0 +1,137 @@
+:root{
+  --asfalto:#0d121b; --asfalto2:#141c2a; --asfalto3:#1c2638;
+  --linea:#293548; --linea2:#37465e;
+  --tinta:#eaf0fa; --tinta2:#93a3bd; --tinta3:#6b7a93;
+  --oro:#ffb02e; --oro-d:#3a2c08; --cian:#36d1c4;
+  --rojo:#e2533f; --verde:#57b85a;
+  --disp:"Barlow Condensed",system-ui,sans-serif;
+  --body:"Barlow",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--asfalto);color:var(--tinta);font-family:var(--body);
+  font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+h1,h2{font-family:var(--disp);font-weight:600;letter-spacing:.3px;margin:0;line-height:1.05}
+button{font-family:var(--disp);cursor:pointer}
+.wrap{max-width:1080px;margin:0 auto;padding:0 18px 40px}
+
+/* ---------- cabecera ---------- */
+.top{border-bottom:1px solid var(--linea);background:linear-gradient(180deg,#10182680,transparent)}
+.brand{max-width:1080px;margin:0 auto;padding:18px;display:flex;gap:14px;align-items:center}
+.logo{font-size:26px;color:var(--oro);transform:translateY(-1px)}
+.top h1{font-size:30px;text-transform:uppercase}
+.top p{margin:2px 0 0;color:var(--tinta2);font-size:14px;font-family:var(--body)}
+
+/* ---------- pasos ---------- */
+.paso{margin-top:26px}
+.paso-cab{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.paso-cab h2{font-size:22px;text-transform:uppercase}
+.num{width:28px;height:28px;border-radius:50%;background:var(--oro);color:var(--oro-d);
+  font-family:var(--disp);font-weight:700;display:grid;place-items:center;font-size:16px}
+.cuenta{margin-left:auto;color:var(--tinta2);font-family:var(--body);font-size:14px;
+  font-variant-numeric:tabular-nums}
+
+/* ---------- tarjetas de etapa ---------- */
+.rutas{display:flex;gap:12px;overflow-x:auto;padding:4px 2px 12px;scroll-snap-type:x mandatory}
+.ruta-card{flex:0 0 220px;scroll-snap-align:start;text-align:left;background:var(--asfalto2);
+  border:1px solid var(--linea);border-radius:12px;padding:10px;color:var(--tinta);transition:.15s}
+.ruta-card:hover{border-color:var(--linea2);transform:translateY(-2px)}
+.ruta-card.sel{border-color:var(--oro);box-shadow:0 0 0 1px var(--oro) inset}
+.rc-perfil{height:56px;margin-bottom:8px;border-radius:6px;overflow:hidden;background:#0b1018}
+.rc-nombre{font-family:var(--disp);font-weight:600;font-size:18px;line-height:1.05}
+.rc-meta{color:var(--tinta2);font-family:var(--body);font-size:13px;margin-top:2px}
+.rc-tag{display:inline-block;margin-top:8px;font-family:var(--body);font-size:11px;
+  text-transform:uppercase;letter-spacing:.5px;color:var(--cian);
+  border:1px solid var(--linea2);border-radius:20px;padding:2px 9px}
+
+/* ---------- presets ---------- */
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.presets button{background:transparent;color:var(--tinta2);border:1px solid var(--linea);
+  border-radius:20px;padding:6px 14px;font-size:14px;font-family:var(--body)}
+.presets button:hover{border-color:var(--oro);color:var(--tinta)}
+
+/* ---------- corredores ---------- */
+.corredores{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.corr-card{display:flex;align-items:center;gap:10px;text-align:left;background:var(--asfalto2);
+  border:1px solid var(--linea);border-radius:10px;padding:9px 11px;color:var(--tinta);transition:.12s}
+.corr-card:hover{border-color:var(--linea2)}
+.corr-card.sel{border-color:var(--col);background:var(--asfalto3)}
+.cc-dot{width:22px;height:22px;border-radius:50%;flex:0 0 auto;border:2px solid var(--linea2);
+  display:grid;place-items:center;color:#fff;font-size:12px;font-weight:700;font-family:var(--body)}
+.corr-card.sel .cc-dot{border-color:transparent}
+.cc-info{display:flex;flex-direction:column;min-width:0}
+.cc-info b{font-family:var(--disp);font-weight:600;font-size:17px;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis}
+.cc-sub{color:var(--tinta2);font-family:var(--body);font-size:12.5px;font-variant-numeric:tabular-nums}
+
+/* ---------- CTA ---------- */
+.cta-wrap{position:sticky;bottom:0;padding:16px 0 4px;margin-top:22px;
+  background:linear-gradient(0deg,var(--asfalto) 55%,transparent)}
+.cta{width:100%;background:var(--oro);color:var(--oro-d);border:none;border-radius:12px;
+  padding:15px;font-size:21px;font-weight:700;text-transform:uppercase;letter-spacing:1px}
+.cta:disabled{background:var(--asfalto3);color:var(--tinta3);cursor:not-allowed}
+.cta:not(:disabled):hover{filter:brightness(1.06)}
+
+/* ---------- carrera ---------- */
+.carrera-cab{display:flex;align-items:center;gap:14px;margin:22px 0 14px;flex-wrap:wrap}
+.ct-titulo{flex:1 1 auto;min-width:160px}
+.ct-titulo h2{font-size:26px;text-transform:uppercase}
+.ct-titulo p{margin:1px 0 0;color:var(--tinta2);font-family:var(--body);font-size:14px}
+.carrera-acc{display:flex;gap:8px}
+.ghost{background:transparent;color:var(--tinta2);border:1px solid var(--linea);
+  border-radius:9px;padding:8px 13px;font-size:14px;font-family:var(--body)}
+.ghost:hover{border-color:var(--oro);color:var(--tinta)}
+
+/* ---------- reproductor (player.js) ---------- */
+.rep-canvas{background:var(--asfalto2);border:1px solid var(--linea);border-radius:14px;padding:10px}
+.rep-bar{display:flex;align-items:center;gap:10px;margin:12px 0;flex-wrap:wrap}
+.rep-clock{font-family:var(--disp);font-weight:700;font-size:24px;min-width:92px;
+  font-variant-numeric:tabular-nums}
+.rep-dist{color:var(--tinta2);font-size:14px;font-variant-numeric:tabular-nums}
+.rep-scrub{flex:1 1 180px;accent-color:var(--oro)}
+.rep-speeds{display:flex;gap:6px}
+.rep-btn{background:var(--asfalto3);color:var(--tinta);border:1px solid var(--linea);
+  border-radius:9px;padding:7px 12px;font-size:15px;min-width:42px}
+.rep-btn:hover{border-color:var(--oro)}
+.rep-btn.on{background:var(--oro);color:var(--oro-d);border-color:var(--oro);font-weight:700}
+.rep-board{border:1px solid var(--linea);border-radius:14px;overflow:hidden;background:var(--asfalto2)}
+.rep-board .row{display:grid;grid-template-columns:34px 26px 1fr auto;gap:10px;align-items:center;
+  padding:8px 12px;border-top:1px solid var(--linea);font-size:15px}
+.rep-board .row:first-child{border-top:none}
+.rep-board .row.fin{opacity:.82}
+.rep-board .pos{font-family:var(--disp);font-weight:700;color:var(--tinta2);text-align:right}
+.rep-board .pos.podium{color:var(--oro)}
+.rep-board .jersey{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;
+  font-family:var(--body);font-size:9px;font-weight:700;color:#fff}
+.rep-board .who{min-width:0}
+.rep-board .nm{font-family:var(--disp);font-weight:600;white-space:nowrap;overflow:hidden;
+  text-overflow:ellipsis}
+.rep-board .bars{display:flex;gap:8px;margin-top:4px}
+.rep-board .bar{height:5px;width:76px;border-radius:3px;background:var(--linea);overflow:hidden}
+.rep-board .bar i{display:block;height:100%}
+.rep-board .bar .pw{background:#5b9cff}
+.rep-board .bar .wb{background:var(--cian)}
+.rep-board .tag{font-family:var(--body);font-size:10px;color:var(--tinta2);
+  border:1px solid var(--linea2);border-radius:5px;padding:1px 5px;margin-left:7px}
+.rep-board .gap{font-family:var(--body);font-size:14px;color:var(--tinta2);text-align:right;
+  white-space:nowrap;font-variant-numeric:tabular-nums}
+.rep-board .gap .lider{color:var(--oro);font-weight:600}
+
+/* ---------- probabilidades ---------- */
+.prob{margin-top:16px;border:1px solid var(--linea);border-radius:14px;background:var(--asfalto2);padding:14px}
+.prob-head{font-family:var(--body);color:var(--tinta2);font-size:13px;margin-bottom:10px}
+.prob-row{display:grid;grid-template-columns:170px 1fr 44px;gap:10px;align-items:center;margin:6px 0;font-size:14px}
+.pr-nm{font-family:var(--disp);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pr-bar{height:14px;background:var(--linea);border-radius:7px;overflow:hidden}
+.pr-bar i{display:block;height:100%}
+.pr-val{text-align:right;font-variant-numeric:tabular-nums;color:var(--tinta2)}
+.cargando{color:var(--tinta2);font-family:var(--body);padding:10px}
+
+/* ---------- pie ---------- */
+.pie{border-top:1px solid var(--linea);color:var(--tinta3);font-size:12.5px;
+  text-align:center;padding:16px;font-family:var(--body)}
+
+@media (max-width:560px){
+  .top h1{font-size:24px}
+  .corredores{grid-template-columns:1fr 1fr}
+}

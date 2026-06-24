@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulador Histórico de Ciclismo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">
+    <span class="logo">▲</span>
+    <div>
+      <h1>El Pelotón de la Historia</h1>
+      <p>Simula carreras entre ciclistas de cualquier época. Física y fisiología reales.</p>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- ============ PANTALLA DE PREPARACIÓN ============ -->
+  <section id="setup">
+    <div class="paso">
+      <div class="paso-cab"><span class="num">1</span><h2>Elige la etapa</h2></div>
+      <div id="rutas" class="rutas"></div>
+    </div>
+
+    <div class="paso">
+      <div class="paso-cab">
+        <span class="num">2</span><h2>Elige los corredores</h2>
+        <span id="cuenta" class="cuenta">0 seleccionados</span>
+      </div>
+      <div class="presets">
+        <button type="button" data-preset="escaladores">Escaladores</button>
+        <button type="button" data-preset="sprinters">Sprinters</button>
+        <button type="button" data-preset="cronos">Contrarrelojistas</button>
+        <button type="button" data-preset="todos">Todos</button>
+        <button type="button" data-preset="limpiar">Limpiar</button>
+      </div>
+      <div id="corredores" class="corredores"></div>
+    </div>
+
+    <div class="cta-wrap">
+      <button id="simular" class="cta" type="button" disabled>Simular carrera</button>
+    </div>
+  </section>
+
+  <!-- ============ PANTALLA DE CARRERA ============ -->
+  <section id="carrera" hidden>
+    <div class="carrera-cab">
+      <button id="nueva" class="ghost" type="button">← Nueva carrera</button>
+      <div class="ct-titulo">
+        <h2 id="carrera-titulo"></h2>
+        <p id="carrera-meta"></p>
+      </div>
+      <div class="carrera-acc">
+        <button id="repetir" class="ghost" type="button">↻ Repetir</button>
+        <button id="btn-prob" class="ghost" type="button">% Probabilidades</button>
+      </div>
+    </div>
+
+    <div id="reproductor"></div>
+
+    <div id="prob" class="prob" hidden>
+      <div id="prob-cont"></div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="pie">
+  Motor físico-fisiológico · datos de potencia aproximados · proyecto educativo
+</footer>
+
+<script src="player.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

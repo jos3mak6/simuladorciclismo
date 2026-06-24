@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reproductor de carrera · Simulador Histórico de Ciclismo</title>
+<style>
+  :root{
+    --bg:#0e1726; --panel:#16223a; --panel2:#1d2c49; --ink:#e8eef7;
+    --muted:#8aa0c0; --line:#2c3e63; --accent:#36d1a6; --warn:#ffcc4d;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif}
+  header{padding:16px 20px 8px}
+  h1{font-size:18px;margin:0 0 2px;font-weight:700;letter-spacing:.2px}
+  .sub{color:var(--muted);font-size:13px}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 14px 28px}
+  .profile{background:var(--panel);border:1px solid var(--line);
+    border-radius:14px;padding:10px;margin-top:10px}
+  canvas{width:100%;height:auto;display:block;border-radius:8px}
+  .hud{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;
+    margin:12px 2px;font-variant-numeric:tabular-nums}
+  .clock{font-size:22px;font-weight:700;min-width:96px}
+  .dist{color:var(--muted);font-size:14px}
+  .spacer{flex:1 1 auto}
+  button{background:var(--panel2);color:var(--ink);border:1px solid var(--line);
+    border-radius:9px;padding:7px 12px;font-size:14px;cursor:pointer}
+  button:hover{border-color:var(--accent)}
+  button.on{background:var(--accent);color:#06231b;border-color:var(--accent);font-weight:700}
+  .play{min-width:52px}
+  input[type=range]{flex:1 1 200px;accent-color:var(--accent)}
+  .speeds{display:flex;gap:6px}
+  .board{margin-top:8px;border:1px solid var(--line);border-radius:14px;
+    overflow:hidden;background:var(--panel)}
+  .row{display:grid;grid-template-columns:34px 26px 1fr auto;gap:10px;
+    align-items:center;padding:8px 12px;border-top:1px solid var(--line);
+    font-size:14px;transition:background .2s}
+  .row:first-child{border-top:none}
+  .row.fin{opacity:.85}
+  .pos{font-weight:700;color:var(--muted);text-align:right}
+  .pos.podium{color:var(--warn)}
+  .dot{width:18px;height:18px;border-radius:50%;display:flex;align-items:center;
+    justify-content:center;font-size:9px;font-weight:800;color:#0b1320}
+  .name{display:flex;flex-direction:column;min-width:0}
+  .name b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .bars{display:flex;gap:8px;margin-top:4px}
+  .bar{height:5px;border-radius:3px;background:var(--line);width:74px;overflow:hidden}
+  .bar i{display:block;height:100%}
+  .bar .pw{background:#5b9cff}
+  .bar .wb{background:var(--accent)}
+  .gap{font-variant-numeric:tabular-nums;color:var(--muted);font-size:13px;
+    text-align:right;white-space:nowrap}
+  .gap.lead{color:var(--accent);font-weight:700}
+  .tag{font-size:10px;background:var(--panel2);border:1px solid var(--line);
+    border-radius:6px;padding:1px 5px;color:var(--muted);margin-left:6px}
+  .legend{color:var(--muted);font-size:12px;margin:10px 2px 0;display:flex;
+    gap:16px;flex-wrap:wrap}
+  .legend span{display:inline-flex;align-items:center;gap:6px}
+  .swatch{width:12px;height:5px;border-radius:3px;display:inline-block}
+  .empty{padding:40px;text-align:center;color:var(--muted)}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap" style="padding-bottom:0">
+    <h1 id="titulo">Reproductor de carrera</h1>
+    <div class="sub" id="subtitulo"></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="profile">
+    <canvas id="lienzo" width="1040" height="300"></canvas>
+  </div>
+
+  <div class="hud">
+    <button class="play" id="btnPlay">▶</button>
+    <button id="btnReset" title="Reiniciar">⟲</button>
+    <div class="clock" id="reloj">0:00</div>
+    <div class="dist" id="distancia"></div>
+    <input type="range" id="scrub" min="0" max="1000" value="0">
+    <div class="speeds" id="velocidades"></div>
+  </div>
+
+  <div class="board" id="tabla"></div>
+
+  <div class="legend">
+    <span><i class="swatch" style="background:#5b9cff"></i> potencia</span>
+    <span><i class="swatch" style="background:#36d1a6"></i> reserva anaeróbica (W′)</span>
+    <span>El orden se actualiza en tiempo real según la posición en carrera.</span>
+  </div>
+</div>
+
+<script>
+const DATOS = /*__DATOS__*/null;
+
+(function(){
+  if(!DATOS){
+    document.querySelector('.wrap').innerHTML =
+      '<div class="empty">No hay datos de carrera. Genera un replay con '+
+      '<code>python visualizar.py</code> o desde el menú de <code>main.py</code>.</div>';
+    return;
+  }
+
+  // ---------- Datos y escalas ----------
+  const R = DATOS.ruta, CORR = DATOS.corredores;
+  const DUR = DATOS.duracion_s;
+  const perfil = R.perfil;              // [[x_km, y_m], ...]
+  const distKm = R.distancia_km;
+  let ymin =  1e9, ymax = -1e9;
+  for(const [,y] of perfil){ if(y<ymin)ymin=y; if(y>ymax)ymax=y; }
+  if(ymax-ymin < 1) ymax = ymin + 1;
+
+  document.getElementById('titulo').textContent = R.nombre;
+  document.getElementById('subtitulo').textContent =
+    `${distKm.toFixed(1)} km · +${R.desnivel_m} m · ${R.tipo.replace('_',' ').toLowerCase()}`;
+
+  const cv = document.getElementById('lienzo');
+  const ctx = cv.getContext('2d');
+  const PAD = {l:42, r:16, t:14, b:24};
+
+  function dims(){
+    const cssW = cv.clientWidth || 1040;
+    const dpr = window.devicePixelRatio || 1;
+    cv.width = cssW * dpr; cv.height = 300 * dpr;
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    return {W:cssW, H:300};
+  }
+  const X = (xkm,W)=> PAD.l + (xkm/distKm)*(W-PAD.l-PAD.r);
+  const Y = (ym,H)=> PAD.t + (1-(ym-ymin)/(ymax-ymin))*(H-PAD.t-PAD.b);
+
+  // elevación interpolada en un punto km del recorrido
+  function elevAt(xkm){
+    if(xkm<=perfil[0][0]) return perfil[0][1];
+    for(let i=1;i<perfil.length;i++){
+      if(xkm<=perfil[i][0]){
+        const [x0,y0]=perfil[i-1], [x1,y1]=perfil[i];
+        const f=(xkm-x0)/Math.max(1e-9,(x1-x0));
+        return y0+f*(y1-y0);
+      }
+    }
+    return perfil[perfil.length-1][1];
+  }
+
+  // interpolación lineal sobre la serie temporal de un corredor
+  function interp(t_arr, v_arr, T){
+    if(T<=t_arr[0]) return v_arr[0];
+    const n=t_arr.length;
+    if(T>=t_arr[n-1]) return v_arr[n-1];
+    let lo=0, hi=n-1;
+    while(hi-lo>1){ const m=(lo+hi)>>1; if(t_arr[m]<=T) lo=m; else hi=m; }
+    const f=(T-t_arr[lo])/Math.max(1e-9,(t_arr[hi]-t_arr[lo]));
+    return v_arr[lo]+f*(v_arr[hi]-v_arr[lo]);
+  }
+
+  function estado(c, T){
+    const fin = T >= c.t_final;
+    if(fin) return {pos:distKm, v:0, pot:0, wbal:(c.wbal[c.wbal.length-1]||0), fin:true};
+    return {
+      pos: interp(c.t, c.pos_km, T),
+      v:   interp(c.t, c.v,      T),
+      pot: interp(c.t, c.pot,    T),
+      wbal:interp(c.t, c.wbal,   T),
+      fin:false
+    };
+  }
+
+  // potencia máxima observada (para escalar las barras)
+  let potMax=1;
+  for(const c of CORR) for(const p of c.pot) if(p>potMax) potMax=p;
+
+  // ---------- Dibujo del perfil + corredores ----------
+  function dibujar(T){
+    const {W,H}=dims();
+    ctx.clearRect(0,0,W,H);
+
+    // rejilla de altitud
+    ctx.strokeStyle='rgba(255,255,255,.06)'; ctx.fillStyle='#8aa0c0';
+    ctx.font='10px system-ui'; ctx.lineWidth=1;
+    for(let k=0;k<=4;k++){
+      const ym=ymin+(ymax-ymin)*k/4, yy=Y(ym,H);
+      ctx.beginPath(); ctx.moveTo(PAD.l,yy); ctx.lineTo(W-PAD.r,yy); ctx.stroke();
+      ctx.fillText(Math.round(ym)+'m', 4, yy+3);
+    }
+    // marcas de km
+    for(let km=0; km<=distKm+0.001; km+= (distKm>40?10:(distKm>15?5:2))){
+      const xx=X(km,W);
+      ctx.fillText(km+'', xx-4, H-8);
+    }
+
+    // área del perfil
+    ctx.beginPath();
+    ctx.moveTo(X(perfil[0][0],W), Y(perfil[0][1],H));
+    for(const [x,y] of perfil) ctx.lineTo(X(x,W),Y(y,H));
+    const grad=ctx.createLinearGradient(0,PAD.t,0,H-PAD.b);
+    grad.addColorStop(0,'rgba(91,156,255,.35)');
+    grad.addColorStop(1,'rgba(91,156,255,.05)');
+    ctx.lineTo(X(distKm,W),H-PAD.b); ctx.lineTo(X(0,W),H-PAD.b); ctx.closePath();
+    ctx.fillStyle=grad; ctx.fill();
+    // línea del perfil
+    ctx.beginPath();
+    ctx.moveTo(X(perfil[0][0],W), Y(perfil[0][1],H));
+    for(const [x,y] of perfil) ctx.lineTo(X(x,W),Y(y,H));
+    ctx.strokeStyle='rgba(160,190,255,.8)'; ctx.lineWidth=1.5; ctx.stroke();
+
+    // meta
+    const xf=X(distKm,W);
+    ctx.strokeStyle='rgba(255,255,255,.5)'; ctx.setLineDash([4,3]);
+    ctx.beginPath(); ctx.moveTo(xf,PAD.t); ctx.lineTo(xf,H-PAD.b); ctx.stroke();
+    ctx.setLineDash([]);
+
+    // corredores ordenados por posición (el líder se dibuja al final = encima)
+    const est = CORR.map(c=>({c, s:estado(c,T)}));
+    est.sort((a,b)=> a.s.pos - b.s.pos);
+    for(const {c,s} of est){
+      const px=X(s.pos,W), py=Y(elevAt(s.pos),H)-9;
+      ctx.beginPath(); ctx.arc(px,py,8,0,7); 
+      ctx.fillStyle=c.color; ctx.globalAlpha=s.fin?0.55:1; ctx.fill();
+      ctx.globalAlpha=1;
+      ctx.lineWidth=2; ctx.strokeStyle='rgba(0,0,0,.35)'; ctx.stroke();
+      ctx.fillStyle='#0b1320'; ctx.font='bold 8px system-ui';
+      ctx.textAlign='center'; ctx.fillText(c.ini,px,py+3); ctx.textAlign='left';
+    }
+  }
+
+  // ---------- Tabla de clasificación en vivo ----------
+  const tabla=document.getElementById('tabla');
+  function pintarTabla(T){
+    const est = CORR.map(c=>({c, s:estado(c,T)}));
+    // orden: terminados por tiempo final; en carrera por distancia (desc)
+    est.sort((a,b)=>{
+      if(a.s.fin&&b.s.fin) return a.c.t_final-b.c.t_final;
+      if(a.s.fin) return -1; if(b.s.fin) return 1;
+      return b.s.pos-a.s.pos;
+    });
+    const lider=est[0];
+    let html='';
+    est.forEach((o,i)=>{
+      const {c,s}=o, pos=i+1;
+      const podium = pos<=3 ? ' podium':'';
+      let gap;
+      if(s.fin){
+        gap = pos===1 ? formato(c.t_final) : '+'+c.gap_s.toFixed(1)+'s';
+      }else if(i===0){
+        gap='<span class="gap lead">'+ (s.pos<distKm? (s.pos.toFixed(1)+' km') : '') +'</span>';
+        gap='<span class="gap lead">líder</span>';
+      }else{
+        const dm=Math.max(0,(lider.s.pos - s.pos))*1000;
+        gap = dm<1000 ? ('+'+Math.round(dm)+' m') : ('+'+(dm/1000).toFixed(2)+' km');
+      }
+      const tag = s.fin ? '<span class="tag">META '+formato(c.t_final)+'</span>' : '';
+      const pw = Math.round(100*s.pot/potMax);
+      const wb = Math.round(100*Math.max(0,Math.min(1,s.wbal)));
+      html +=
+       '<div class="row'+(s.fin?' fin':'')+'">'+
+         '<div class="pos'+podium+'">'+pos+'</div>'+
+         '<div class="dot" style="background:'+c.color+'">'+c.ini+'</div>'+
+         '<div class="name"><b>'+c.nombre+tag+'</b>'+
+           '<div class="bars">'+
+             '<div class="bar"><i class="pw" style="width:'+pw+'%"></i></div>'+
+             '<div class="bar"><i class="wb" style="width:'+wb+'%"></i></div>'+
+           '</div>'+
+         '</div>'+
+         '<div class="gap'+(i===0&&!s.fin?' lead':'')+'">'+(typeof gap==='string'&&gap.indexOf('<')===0?gap:('<span>'+gap+'</span>'))+'</div>'+
+       '</div>';
+    });
+    tabla.innerHTML=html;
+  }
+
+  function formato(seg){
+    const h=Math.floor(seg/3600), m=Math.floor((seg%3600)/60), s=Math.floor(seg%60);
+    const mm=String(m).padStart(h?2:1,'0'), ss=String(s).padStart(2,'0');
+    return h? (h+':'+mm+':'+ss) : (mm+':'+ss);
+  }
+
+  // ---------- Reloj y controles ----------
+  let T=0, playing=false, speed=20, last=0;
+  const reloj=document.getElementById('reloj');
+  const distEl=document.getElementById('distancia');
+  const scrub=document.getElementById('scrub');
+  const btnPlay=document.getElementById('btnPlay');
+
+  function refrescar(){
+    dibujar(T); pintarTabla(T);
+    reloj.textContent=formato(T);
+    const lider=Math.max(...CORR.map(c=> estado(c,T).pos));
+    distEl.textContent='km '+lider.toFixed(1)+' / '+distKm.toFixed(1);
+    scrub.value = Math.round(1000*T/DUR);
+  }
+
+  function loop(ts){
+    if(!playing) return;
+    if(!last) last=ts;
+    const real=(ts-last)/1000; last=ts;
+    T=Math.min(DUR, T + real*speed);
+    refrescar();
+    if(T>=DUR){ playing=false; btnPlay.textContent='▶'; last=0; return; }
+    requestAnimationFrame(loop);
+  }
+  function play(){ if(playing)return; if(T>=DUR){T=0;} playing=true;
+    btnPlay.textContent='⏸'; last=0; requestAnimationFrame(loop); }
+  function pause(){ playing=false; btnPlay.textContent='▶'; last=0; }
+
+  btnPlay.onclick=()=> playing?pause():play();
+  document.getElementById('btnReset').onclick=()=>{ pause(); T=0; refrescar(); };
+  scrub.oninput=()=>{ pause(); T=DUR*scrub.value/1000; refrescar(); };
+
+  // botones de velocidad
+  const vels=[5,20,50,120], cont=document.getElementById('velocidades');
+  vels.forEach(v=>{
+    const b=document.createElement('button');
+    b.textContent='×'+v; if(v===speed)b.className='on';
+    b.onclick=()=>{ speed=v; [...cont.children].forEach(x=>x.className=''); b.className='on'; };
+    cont.appendChild(b);
+  });
+
+  window.addEventListener('resize', ()=>refrescar());
+  refrescar();
+})();
+</script>
+</body>
+</html>
